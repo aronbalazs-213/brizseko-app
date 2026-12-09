@@ -1,0 +1,27 @@
+<!-- Csak akkor működik PWA-telepítésként, ha a manifest és a service worker a Mozello domain gyökerében elérhető. -->
+<button id="brizseko-install" type="button" style="background:#f59e0b;color:#111827;border:0;border-radius:12px;padding:14px 20px;font-weight:800;cursor:pointer">
+  📲 BRIZSÉKO ALKALMAZÁS TELEPÍTÉSE
+</button>
+<script>
+let brizsekoPrompt;
+const btn = document.getElementById('brizseko-install');
+btn.hidden = true;
+window.addEventListener('beforeinstallprompt', event => {
+  event.preventDefault();
+  brizsekoPrompt = event;
+  btn.hidden = false;
+});
+btn.addEventListener('click', async () => {
+  if (!brizsekoPrompt) {
+    alert('A telepítés ezen a böngészőn nem érhető el. Használd a böngésző menüjében a Telepítés vagy Hozzáadás a kezdőképernyőhöz lehetőséget.');
+    return;
+  }
+  brizsekoPrompt.prompt();
+  await brizsekoPrompt.userChoice;
+  brizsekoPrompt = null;
+  btn.hidden = true;
+});
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  navigator.serviceWorker.register('/sw.js').catch(console.error);
+}
+</script>
