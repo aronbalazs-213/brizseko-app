@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#081426"><title>Brizséko Áruház</title>
+<style>
+:root{color-scheme:dark;--bg:#081426;--panel:#10233d;--line:#29415f;--blue:#2785ed;--text:#f4f7fb;--muted:#a9bad0}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(140deg,#081426,#102b4b);color:var(--text);font:16px system-ui,sans-serif}
+header{padding:26px 18px;text-align:center;border-bottom:1px solid var(--line)}h1{margin:0;font-size:30px}header p{color:var(--muted);margin:7px 0 0}
+main{max-width:900px;margin:24px auto;padding:0 16px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin:16px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.product{border:1px solid var(--line);border-radius:12px;padding:14px;background:#0b1b30}
+input,textarea,button,select{font:inherit;border-radius:9px;padding:11px;border:1px solid var(--line);background:#07172a;color:var(--text);width:100%;margin:5px 0}
+button{background:var(--blue);border:0;font-weight:700;cursor:pointer}.secondary{background:#213c5d}.qty{display:flex;gap:8px;align-items:center}.qty button{width:42px}.qty span{min-width:24px;text-align:center}
+label{display:block;color:var(--muted);margin-top:8px}.price{font-weight:700;color:#8ec5ff}.muted{color:var(--muted)}.hidden{display:none}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
+small{color:var(--muted)}.order{border-top:1px solid var(--line);padding:12px 0}
+</style></head>
+<body>
+<header><h1>🥤 Brizséko</h1><p>Egy korty különlegesség</p></header>
+<main>
+<section id="shop">
+<div class="panel"><h2>Áruház</h2><p class="muted">Válaszd ki a termékeket, majd add le a rendelésed.</p><div id="products" class="grid">Betöltés…</div></div>
+<div class="panel"><h2>Rendelés</h2><div id="cart">Még nem választottál terméket.</div>
+<form id="checkout"><label>Név<input name="customer_name" maxlength="100" required></label><label>Telefonszám<input name="phone" maxlength="40" required></label><label>Szállítási cím<input name="delivery_address" maxlength="300" required></label><label>Megjegyzés<textarea name="note" maxlength="500"></textarea></label><button type="submit">Rendelés leadása</button><p id="message" role="status"></p></form>
+</div></section>
+<section id="admin" class="hidden">
+<div class="panel"><h2>Brizséko Admin</h2><div class="row"><input id="token" type="password" placeholder="Admin belépési kulcs"><button id="login">Belépés</button></div><p id="adminmsg" role="status"></p></div>
+<div id="admincontent" class="hidden"><div class="panel"><h3>Termékek, árak és készlet</h3><div id="adminproducts"></div></div><div class="panel"><h3>Rendelések</h3><div id="orders"></div></div></div>
+</section>
+<p class="muted"><small>Adminisztráció: <a href="/admin" style="color:#8ec5ff">Brizséko Admin</a></small></p>
+</main>
+<script>
+const $=s=>document.querySelector(s), cart={};
+const money=n=>n+" грн";
+async function loadProducts(){
+ const r=await fetch("/api/products");const d=await r.json();if(!r.ok)throw Error(d.error||"Nem sikerült betölteni a termékeket.");
+ $("#products").innerHTML=d.products.map(p=>`<article class="product"><h3>${p.name}</h3><p class="price">${money(p.price_uah)}</p><div class="qty"><button type="button" data-add="${p.id}">+</button><span>${cart[p.id]||0}</span><button type="button" data-remove="${p.id}" class="secondary">−</button></div></article>`).join("");
+ $("#products").querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{cart[b.dataset.add]=(cart[b.dataset.add]||0)+1;renderCart(d.products)});
+ $("#products").querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{cart[b.dataset.remove]=Math.max(0,(cart[b.dataset.remove]||0)-1);renderCart(d.products)});
+ renderCart(d.products);
+}
+function renderCart(products=[]){
+ const selected=products.filter(p=>cart[p.id]>0);
+ $("#cart").innerHTML=selected.length?selected.map(p=>`<p>${p.name} × ${cart[p.id]} — ${money(p.price_uah*cart[p.id])}</p>`).join(""):"Még nem választottál terméket.";
+}
+$("#checkout").onsubmit=async e=>{
+ e.preventDefault();const form=Object.fromEntries(new FormData(e.target));form.items=Object.entries(cart).filter(([,q])=>q>0).map(([id,quantity])=>({id,quantity}));
+ if(!form.items.length){$("#message").textContent="Előbb válassz terméket.";return}
+ $("#message").textContent="Rendelés küldése…";
+ try{const r=await fetch("/api/orders",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(form)});const d=await r.json();if(!r.ok)throw Error(d.error||"Hiba történt.");$("#message").textContent="Köszönjük! Rendelésszám: "+d.order_id+" · Végösszeg: "+money(d.total_uah);Object.keys(cart).forEach(k=>delete cart[k]);e.target.reset();await loadProducts()}catch(err){$("#message").textContent=err.message}
+};
+async function adminFetch(path,options={}){const r=await fetch(path,{...options,headers:{...(options.headers||{}),authorization:"Bearer "+$("#token").value,"content-type":"application/json"}});const d=await r.json();if(!r.ok)throw Error(d.error||"Hiba");return d}
+async function loadAdmin(){
+ const [p,o]=await Promise.all([adminFetch("/api/admin/products"),adminFetch("/api/admin/orders")]);
+ $("#adminproducts").innerHTML=p.products.map(x=>`<div class="order"><b>${x.name}</b><div class="row"><label>Ár (грн)<input type="number" min="0" data-price="${x.id}" value="${x.price_uah}"></label><label>Készlet<input type="number" min="0" data-stock="${x.id}" value="${x.stock}"></label><button data-save="${x.id}">Mentés</button></div></div>`).join("");
+ $("#adminproducts").querySelectorAll("[data-save]").forEach(b=>b.onclick=async()=>{const id=b.dataset.save;try{await adminFetch("/api/admin/products/"+id,{method:"PUT",body:JSON.stringify({price_uah:Number($("[data-price='"+id+"']").value),stock:Number($("[data-stock='"+id+"']").value)})});$("#adminmsg").textContent="Termék mentve."}catch(e){$("#adminmsg").textContent=e.message}});
+ $("#orders").innerHTML=o.orders.length?o.orders.map(x=>`<div class="order"><b>${x.customer_name}</b> · ${money(x.total_uah)}<p>${x.phone} · ${x.delivery_address}</p><p>${x.items.map(i=>i.product_name+" × "+i.quantity).join(", ")}</p><p>Állapot: ${x.status}</p><select data-status="${x.id}"><option>Új</option><option>Feldolgozás alatt</option><option>Teljesítve</option><option>Lemondva</option></select><button data-order-save="${x.id}">Állapot mentése</button></div>`).join(""):"Még nincs rendelés.";
+ $("#orders").querySelectorAll("[data-status]").forEach(s=>{const order=o.orders.find(x=>x.id===s.dataset.status);s.value=order.status});
+ $("#orders").querySelectorAll("[data-order-save]").forEach(b=>b.onclick=async()=>{const id=b.dataset.orderSave;try{await adminFetch("/api/admin/orders/"+id,{method:"PATCH",body:JSON.stringify({status:$("[data-status='"+id+"']").value})});$("#adminmsg").textContent="Rendelés frissítve."}catch(e){$("#adminmsg").textContent=e.message}});
+}
+$("#login").onclick=async()=>{try{await loadAdmin();$("#admincontent").classList.remove("hidden");$("#adminmsg").textContent="Sikeres belépés."}catch(e){$("#adminmsg").textContent=e.message}};
+if(location.pathname==="/admin"){ $("#shop").classList.add("hidden");$("#admin").classList.remove("hidden"); }
+loadProducts().catch(e=>$("#products").textContent=e.message);
+</script></body></html>
