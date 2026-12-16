@@ -57,3 +57,10 @@ A pwa mappában lévő fájlok csak minták. A PWA telepítéshez a manifestet �
 ## Ikon
 
 A jelenlegi forrásban egyszerű, Brizséko-színvilágú helyettesítő ikon szerepel. A hivatalos logó pontos PNG-változatát külön kell beilleszteni a launcher ikonok helyére.
+
+
+## ChatGPT ↔ Mozello kapcsolat
+
+A `mozello-bridge/` mappa külön, hitelesített MCP-kapcsolatot tartalmaz a Mozello Store API-hoz. Ez teszi majd lehetővé, hogy a ChatGPT-ből lekérdezhetők legyenek a termékek, és jóváhagyással módosítható legyen egy termék ára vagy készlete.
+
+A bridge még nincs telepítve: ehhez külön Worker telepítés és két szerveroldali titok (`MOZZELLO_API_KEY`, `BRIDGE_ACCESS_KEY`) szükséges. A titkokat soha ne commitold a GitHubra. A ChatGPT-plugin csak a Worker pontos, telepítés utáni MCP URL-jének ismeretében hozható létre.
