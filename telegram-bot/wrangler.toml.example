@@ -1,0 +1,12 @@
+name = "brizseko-telegram-bot"
+main = "src/index.js"
+compatibility_date = "2026-12-23"
+
+[[kv_namespaces]]
+binding = "BOT_KV"
+id = "PASTE_KV_NAMESPACE_ID_HERE"
+
+[vars]
+STORE_URL = "https://brizseko.mozello.shop"
+COUPONS_TEXT = "Jelenleg nincs aktív kupon. Nézz vissza később!"
+CONTACT_TEXT = "Kapcsolat: a Brizséko webáruház Kapcsolat oldalán."
