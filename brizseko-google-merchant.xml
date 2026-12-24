@@ -16,6 +16,7 @@
       <g:sale_price>60.00 UAH</g:sale_price>
       <g:condition>new</g:condition>
       <g:brand>Brizséko</g:brand>
+      <g:product_type>Élelmiszerek, italok és dohánytermékek &gt; Italok</g:product_type>
       <g:google_product_category>Food, Beverages &amp; Tobacco &gt; Beverages</g:google_product_category>
     </item>
 
@@ -29,6 +30,7 @@
       <g:price>50.00 UAH</g:price>
       <g:condition>new</g:condition>
       <g:brand>Brizséko</g:brand>
+      <g:product_type>Élelmiszerek, italok és dohánytermékek &gt; Italok</g:product_type>
       <g:google_product_category>Food, Beverages &amp; Tobacco &gt; Beverages</g:google_product_category>
     </item>
 
@@ -43,6 +45,7 @@
       <g:sale_price>50.00 UAH</g:sale_price>
       <g:condition>new</g:condition>
       <g:brand>Brizséko</g:brand>
+      <g:product_type>Élelmiszerek, italok és dohánytermékek &gt; Italok</g:product_type>
       <g:google_product_category>Food, Beverages &amp; Tobacco &gt; Beverages</g:google_product_category>
     </item>
 
@@ -56,6 +59,7 @@
       <g:price>80.00 UAH</g:price>
       <g:condition>new</g:condition>
       <g:brand>Brizséko</g:brand>
+      <g:product_type>Élelmiszerek, italok és dohánytermékek &gt; Élelmiszerek &gt; Tejtermékek &gt; Fagylalt és fagyasztott joghurt</g:product_type>
       <g:google_product_category>Food, Beverages &amp; Tobacco &gt; Food Items &gt; Dairy Products &gt; Ice Cream &amp; Frozen Yogurt</g:google_product_category>
     </item>
   </channel>
